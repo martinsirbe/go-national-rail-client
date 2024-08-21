@@ -198,7 +198,7 @@ type GetServiceDetailsResult struct {
 	Etd                     *string                 `xml:"etd"`
 	Atd                     *string                 `xml:"atd"`
 	Length                  int                     `xml:"length"`
-	Platform                int                     `xml:"platform"`
+	Platform                string                  `xml:"platform"`
 	IsCancelled             bool                    `xml:"isCancelled"`
 	DetachFront             bool                    `xml:"detachFront"`
 	IsReverseFormation      bool                    `xml:"isReverseFormation"`
@@ -238,6 +238,7 @@ type GetStationBoardResult struct {
 	NrccMessages       NrccMessages  `xml:"nrccMessages"`
 	PlatformAvailable  bool          `xml:"platformAvailable"`
 	TrainServices      TrainServices `xml:"trainServices"`
+	BusServices        BusServices   `xml:"busServices"`
 }
 
 type Location struct {
@@ -275,7 +276,7 @@ type Service struct {
 	Std                     *string                  `xml:"std"`
 	Etd                     *string                  `xml:"etd"`
 	Length                  int                      `xml:"length"`
-	Platform                int                      `xml:"platform"`
+	Platform                string                   `xml:"platform"`
 }
 
 type Toilet struct {
@@ -284,6 +285,10 @@ type Toilet struct {
 }
 
 type TrainServices struct {
+	Service []Service `xml:"service"`
+}
+
+type BusServices struct {
 	Service []Service `xml:"service"`
 }
 

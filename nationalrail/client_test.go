@@ -118,7 +118,7 @@ func TestGetArrivalsWithDetails(t *testing.T) {
 							Code: "SE",
 							Name: "Southeastern",
 						},
-						Platform: 2,
+						Platform: "2",
 						PreviousCallingPointsPerOrigin: [][]*nr.CallingPoint{
 							{
 								{
@@ -423,7 +423,7 @@ func TestGetArrivalsWithDetails(t *testing.T) {
 							Code: "SE",
 							Name: "Southeastern",
 						},
-						Platform: 2,
+						Platform: "2",
 						PreviousCallingPointsPerOrigin: [][]*nr.CallingPoint{
 							{
 								{
@@ -2308,7 +2308,7 @@ func TestGetArrivalsAndDeparturesWithDetails(t *testing.T) {
 							Code: "SE",
 							Name: "Southeastern",
 						},
-						Platform: 2,
+						Platform: "2",
 						PreviousCallingPointsPerOrigin: [][]*nr.CallingPoint{
 							{
 								{
@@ -3876,7 +3876,7 @@ func TestGetArrivalsAndDeparturesWithDetails(t *testing.T) {
 							Code: "TL",
 							Name: "Thameslink",
 						},
-						Platform: 2,
+						Platform: "2",
 						PreviousCallingPointsPerOrigin: [][]*nr.CallingPoint{
 							{
 								{
@@ -4425,7 +4425,7 @@ func TestGetArrivals(t *testing.T) {
 							Code: "SE",
 							Name: "Southeastern",
 						},
-						Platform:               2,
+						Platform:               "2",
 						ScheduledTimeOfArrival: pstr("20:57"),
 						DelayReason:            pstr("This train has been delayed by a problem currently under investigation"),
 					},
@@ -4488,7 +4488,7 @@ func TestGetArrivals(t *testing.T) {
 							Code: "SE",
 							Name: "Southeastern",
 						},
-						Platform:               2,
+						Platform:               "2",
 						ScheduledTimeOfArrival: pstr("21:29"),
 					},
 					{
@@ -4586,7 +4586,7 @@ func TestGetArrivals(t *testing.T) {
 							Code: "SE",
 							Name: "Southeastern",
 						},
-						Platform:               0,
+						Platform:               "0",
 						ScheduledTimeOfArrival: pstr("21:57"),
 					},
 				},
@@ -4797,7 +4797,7 @@ func TestGetArrivalsAndDepartures(t *testing.T) {
 							Code: "SE",
 							Name: "Southeastern",
 						},
-						Platform:                 1,
+						Platform:                 "1",
 						ScheduledTimeOfArrival:   pstr("22:05"),
 						EstimatedTimeOfDeparture: pstr("On time"),
 						ScheduledTimeOfDeparture: pstr("22:05"),
@@ -4879,7 +4879,7 @@ func TestGetArrivalsAndDepartures(t *testing.T) {
 							Code: "SE",
 							Name: "Southeastern",
 						},
-						Platform:                 1,
+						Platform:                 "1",
 						ScheduledTimeOfArrival:   pstr("22:22"),
 						EstimatedTimeOfDeparture: pstr("On time"),
 						ScheduledTimeOfDeparture: pstr("22:23"),
@@ -5020,10 +5020,84 @@ func TestGetDepartures(t *testing.T) {
 							Code: "TL",
 							Name: "Thameslink",
 						},
-						Platform:                 4,
+						Platform:                 "4",
 						RetailServiceID:          pstr("TL353900"),
 						EstimatedTimeOfDeparture: pstr("22:22"),
 						ScheduledTimeOfDeparture: pstr("22:18"),
+					},
+				},
+				PlatformAvailable: true,
+				Filters: nr.RequestFilters{
+					CRS:          nr.StationCodeGillinghamKent,
+					LocationName: nr.StationNameGillinghamKent,
+				},
+				GeneratedAt: timeFromRFC3339(t, "2024-01-03T22:14:23.3784418Z"),
+			},
+			errAssert: assert.NoError,
+		},
+		"Success with buses": {
+			crs: nr.StationCodeGillinghamKent,
+			setupMock: func() *httptest.Server {
+				data, err := os.ReadFile(filepath.Join("testdata", "GetDepartureBoardResponseWithBuses.xml"))
+				require.NoError(t, err)
+
+				ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+					w.WriteHeader(http.StatusOK)
+					_, err := w.Write(data)
+					require.NoError(t, err)
+				}))
+				return ts
+			},
+			expectedStationBoard: &nr.StationBoard{
+				CRS:          nr.StationCodeLondonBridge,
+				LocationName: nr.StationNameLondonBridge,
+				Services: []*nr.Service{
+					{
+						ID:   "3108056LNDNBDE_",
+						Type: "train",
+						Destination: nr.Location{
+							CRS:  nr.StationCodeGillinghamKent,
+							Name: nr.StationNameGillinghamKent,
+							Via:  pstr("via Greenwich & Woolwich Arsenal"),
+						},
+						Origins: []*nr.Location{
+							{
+								CRS:  nr.StationCodeKentishTown,
+								Name: nr.StationNameKentishTown,
+							},
+						},
+						Length: 8,
+						Operator: nr.Operator{
+							Code: "TL",
+							Name: "Thameslink",
+						},
+						Platform:                 "4",
+						RetailServiceID:          pstr("TL353900"),
+						EstimatedTimeOfDeparture: pstr("22:22"),
+						ScheduledTimeOfDeparture: pstr("22:18"),
+					},
+					{
+						ID:   "3208056LNDNBDE_",
+						Type: "bus",
+						Destination: nr.Location{
+							CRS:  nr.StationCodeGillinghamKent,
+							Name: nr.StationNameGillinghamKent,
+							Via:  pstr("via Greenwich & Woolwich Arsenal"),
+						},
+						Origins: []*nr.Location{
+							{
+								CRS:  nr.StationCodeKentishTown,
+								Name: nr.StationNameKentishTown,
+							},
+						},
+						Operator: nr.Operator{
+							Code: "TL",
+							Name: "Thameslink",
+						},
+						Platform:                 "BUS",
+						RetailServiceID:          pstr("TL354900"),
+						EstimatedTimeOfDeparture: pstr("23:22"),
+						ScheduledTimeOfDeparture: pstr("23:18"),
 					},
 				},
 				PlatformAvailable: true,
@@ -5394,7 +5468,7 @@ func TestGetFastestDepartures(t *testing.T) {
 								Code: "SE",
 								Name: "Southeastern",
 							},
-							Platform:                 2,
+							Platform:                 "2",
 							ScheduledTimeOfArrival:   pstr("23:13"),
 							EstimatedTimeOfDeparture: pstr("On time"),
 							ScheduledTimeOfDeparture: pstr("23:18"),
@@ -5527,7 +5601,7 @@ func TestGetFastestDeparturesWithDetails(t *testing.T) {
 								Code: "TL",
 								Name: "Thameslink",
 							},
-							Platform:                 1,
+							Platform:                 "1",
 							RetailServiceID:          pstr("TL353900"),
 							ScheduledTimeOfArrival:   pstr("23:29"),
 							EstimatedTimeOfDeparture: pstr("On time"),
@@ -5829,7 +5903,7 @@ func TestGetNextDepartures(t *testing.T) {
 								Code: "SE",
 								Name: "Southeastern",
 							},
-							Platform:                 3,
+							Platform:                 "3",
 							ScheduledTimeOfArrival:   pstr("00:01"),
 							EstimatedTimeOfDeparture: pstr("On time"),
 							ScheduledTimeOfDeparture: pstr("00:01"),
@@ -6110,7 +6184,7 @@ func TestGetNextDeparturesWithDetails(t *testing.T) {
 								Code: "SE",
 								Name: "Southeastern",
 							},
-							Platform:                 3,
+							Platform:                 "3",
 							ScheduledTimeOfArrival:   pstr("00:01"),
 							EstimatedTimeOfDeparture: pstr("On time"),
 							ScheduledTimeOfDeparture: pstr("00:01"),
@@ -7148,7 +7222,7 @@ func TestGetServiceDetails(t *testing.T) {
 					Code: "SE",
 					Name: "Southeastern",
 				},
-				Platform: 3,
+				Platform: "3",
 				PreviousCallingPointsPerOrigin: [][]*nr.CallingPoint{
 					{
 						{
